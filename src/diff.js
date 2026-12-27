@@ -100,14 +100,19 @@ var primitiveTypeDiff = function (a, b, p) {
   }
 };
 
+// Wrap the operations without recursively converting values stored in the collection.
+var toPatch = function(ops) {
+  return Immutable.List(ops.map(Immutable.Map));
+};
+
 var diff = function(a, b, p){
   if(Immutable.is(a, b)){ return Immutable.List(); }
   if(a != b && (a == null || b == null)){ return Immutable.fromJS([op('replace', '/', b)]); }
   if(isIndexed(a) && isIndexed(b)){
-    return Immutable.fromJS(sequenceDiff(a, b));
+    return toPatch(sequenceDiff(a, b));
   }
   else if(isMap(a) && isMap(b)){
-    return Immutable.fromJS(mapDiff(a, b));
+    return toPatch(mapDiff(a, b));
   }
   else{
     return Immutable.fromJS(primitiveTypeDiff(a, b, p));

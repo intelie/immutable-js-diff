@@ -25,6 +25,13 @@ describe('Sequence diff', function() {
     }
   });
 
+  it('preserves a plain object added to a List', function() {
+    var value = {id: 1};
+    var patch = diff(Immutable.List(), Immutable.List([value]));
+
+    assert.strictEqual(patch.getIn([0, 'value']), value);
+  });
+
   it('check properties', function () {
     JSC.test(
       'returns [] when equal',
