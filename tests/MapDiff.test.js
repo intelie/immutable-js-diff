@@ -107,6 +107,24 @@ describe('Map diff', function(){
     );
   });
 
+  it('preserves a plain object when replacing a Record field', function() {
+    var R = Immutable.Record({test: {wrong: false}});
+    var value = {wrong: true};
+    var patch = diff(R(), R({test: value}));
+
+    assert.ok(Immutable.List.isList(patch));
+    assert.ok(Immutable.Map.isMap(patch.first()));
+    assert.strictEqual(patch.getIn([0, 'op']), 'replace');
+    assert.strictEqual(patch.getIn([0, 'value']), value);
+  });
+
+  it('preserves a plain array when adding a Map entry', function() {
+    var value = [{id: 1}];
+    var patch = diff(Immutable.Map(), Immutable.Map({items: value}));
+
+    assert.strictEqual(patch.getIn([0, 'value']), value);
+  });
+
   it('check nested structures', function(){
     JSC.test(
       'returns add op when missing attribute in nested structure',
